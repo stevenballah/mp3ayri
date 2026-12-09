@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Invalid media URLs</title><link rel="stylesheet" href="/test.css"></head>
+<body>
+<p><a href="/">&larr; All MP3ayri test pages</a></p>
+<h1>Invalid media URLs</h1>
+<p class="expect"><b>Expected:</b> Missing (404), forbidden (403) and HTML-instead-of-media items are marked unavailable. corrupt.mp4 downloads but MP3 extraction reports an invalid file. silent-clip.mp4 reports no audio track.</p>
+<section><h3>Missing file (404)</h3><video controls preload="metadata" title="Missing Video" src="/media/does-not-exist.mp4"></video></section>
+<section><h3>Forbidden file (403)</h3><video controls preload="metadata" title="Members Only Video" src="/forbidden/video_12345.mp4"></video></section>
+<section><h3>Server returns a web page</h3><audio controls preload="metadata" title="Login Wall Song" src="/html-instead/song.mp3"></audio></section>
+<section><h3>Corrupt file</h3><p><a href="/media/corrupt.mp4">Corrupt video file</a></p></section>
+<section><h3>Video without audio</h3><video controls preload="metadata" title="Silent Clip" src="/media/silent-clip.mp4"></video></section>
+<section><h3>Malformed links</h3><p><a href="javascript:void(0)">javascript: link</a> &middot; <a href="http://[bad-host/video.mp4">malformed URL</a></p></section>
+</body></html>

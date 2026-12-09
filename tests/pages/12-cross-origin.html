@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cross-origin media</title><link rel="stylesheet" href="/test.css"></head>
+<body>
+<p><a href="/">&larr; All MP3ayri test pages</a></p>
+<h1>Cross-origin media</h1>
+<p class="expect"><b>Expected:</b> Media served from http://127.0.0.1:8766 without CORS headers. MP3 extraction asks for permission to access 127.0.0.1 (pre-granted in the automated test build).</p>
+<section><video controls preload="metadata" title="CDN Hosted Walkthrough" src="http://127.0.0.1:8766/media/walkthrough-360.mp4"></video></section>
+<section><p><a href="http://127.0.0.1:8766/media/field-recording.flac">Field recording (FLAC)</a></p></section>
+</body></html>

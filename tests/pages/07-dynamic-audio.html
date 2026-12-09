@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dynamically injected audio</title><link rel="stylesheet" href="/test.css"></head>
+<body>
+<p><a href="/">&larr; All MP3ayri test pages</a></p>
+<h1>Dynamically injected audio</h1>
+<p class="expect"><b>Expected:</b> Initially no media; after 1.5 s an audio element (WAV) is injected.</p>
+<section id="slot"><p>Loading audio&hellip;</p></section>
+<script>setTimeout(()=>{const a=document.createElement("audio");a.controls=true;a.preload="metadata";a.setAttribute("aria-label","Door Chime");const so=document.createElement("source");so.src="/media/chime.wav";so.type="audio/wav";a.appendChild(so);const s=document.getElementById("slot");s.textContent="";s.appendChild(a);},Number(new URLSearchParams(location.search).get("delay"))||1500);</script>
+</body></html>

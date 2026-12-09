@@ -1,0 +1,5 @@
+body { font-family: system-ui, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 20px; background: #f6f6f8; color: #222; }
+video { max-width: 100%; width: 480px; background: #000; display: block; margin: 8px 0; }
+figure { margin: 16px 0; }
+section { background: #fff; padding: 14px 18px; border-radius: 10px; margin: 14px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.expect { font-size: 13px; color: #555; background: #eef; padding: 8px 12px; border-radius: 6px; }

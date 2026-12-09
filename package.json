@@ -1,0 +1,27 @@
+{
+  "name": "mp3ayri",
+  "version": "1.0.0",
+  "description": "MP3ayri: Firefox media downloader and local MP3 extractor",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "test:media": "node tests/fixtures/generate-media.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node tests/e2e/run-e2e.mjs && node tests/e2e/toolbar-activetab.mjs",
+    "test:screenshots": "node tests/e2e/screenshots.mjs",
+    "serve": "node tests/server.mjs",
+    "package": "node scripts/vendor.mjs && node scripts/build-helper-bundle.mjs && node scripts/package.mjs",
+    "postinstall": "node scripts/vendor.mjs && node scripts/build-helper-bundle.mjs",
+    "icons": "node scripts/render-icons.mjs",
+    "test:helper": "python -m unittest discover -s tests/helper -p \"test_*.py\" && node --test tests/helper/*.test.mjs",
+    "build:helper": "node scripts/build-helper-exe.mjs"
+  },
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "@ffmpeg/core": "0.12.10"
+  },
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "puppeteer-core": "^24.43.1"
+  }
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MP3ayri</title>
+    <link rel="stylesheet" href="../options/shared.css" />
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body class="popup">
+    <div class="app">
+      <div id="header-slot"></div>
+
+      <nav class="tabs" role="tablist" aria-label="MP3ayri sections">
+        <button type="button" role="tab" class="tab" data-view="detected" aria-selected="true" aria-controls="view-detected" tabindex="0">
+          Detected <span class="tab-count" hidden></span>
+        </button>
+        <button type="button" role="tab" class="tab" data-view="downloads" aria-selected="false" aria-controls="view-downloads" tabindex="-1">
+          Downloads <span class="tab-count" hidden></span>
+        </button>
+        <button type="button" role="tab" class="tab" data-view="settings" aria-selected="false" aria-controls="view-settings" tabindex="-1">
+          Settings
+        </button>
+      </nav>
+
+      <main>
+        <section id="view-detected" role="tabpanel" class="view"></section>
+        <section id="view-downloads" role="tabpanel" class="view" hidden></section>
+        <section id="view-settings" role="tabpanel" class="view" hidden>
+          <div id="view-settings-body"></div>
+          <button type="button" id="open-options" class="btn btn-ghost btn-block">Open full settings page</button>
+        </section>
+      </main>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </body>
+</html>

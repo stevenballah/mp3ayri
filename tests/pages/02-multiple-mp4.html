@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Multiple MP4 videos</title><link rel="stylesheet" href="/test.css"></head>
+<body>
+<p><a href="/">&larr; All MP3ayri test pages</a></p>
+<h1>Multiple MP4 videos</h1>
+<p class="expect"><b>Expected:</b> 3 videos. The duplicated Ocean Waves player must be shown only once (deduplication).</p>
+<section><figure><video controls preload="metadata" src="/media/ocean-waves.mp4"></video><figcaption>Ocean Waves</figcaption></figure>
+<figure><video controls preload="metadata" src="/media/city-lights.mp4"></video><figcaption>City Lights at Night</figcaption></figure>
+<figure><video controls preload="metadata" title="Property Walkthrough" src="/media/video_12345.mp4"></video></figure>
+<h3>Same clip embedded again</h3><video controls preload="metadata" src="/media/ocean-waves.mp4"></video></section>
+</body></html>

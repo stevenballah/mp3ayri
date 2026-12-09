@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Streaming Demo (WebM) - TestTube</title>
+<meta property="og:site_name" content="TestTube"><link rel="stylesheet" href="/test.css"></head>
+<body><p><a href="/">&larr; All MP3ayri test pages</a></p>
+<h1>Streamed video (MediaSource, VP9 + Opus)</h1>
+<p class="expect"><b>Expected:</b> 1 recordable item &ldquo;Streaming Demo (WebM)&rdquo; (00:20). Record Video/MP3 reloads the page, skips the 4 s pre-roll ad, and saves the full 20 s even though the player switches quality and appends segments out of order.</p>
+<section><p id="state">Loading&hellip;</p><video id="player" controls width="640"></video>
+<video id="preview" style="display:none"></video></section>
+<script src="/mse-player.js" data-fmt="webm" data-ad="1" data-switch="1" data-resume="1"></script>
+</body></html>

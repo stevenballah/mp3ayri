@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Unsupported formats</title><link rel="stylesheet" href="/test.css"></head>
+<body>
+<p><a href="/">&larr; All MP3ayri test pages</a></p>
+<h1>Unsupported formats</h1>
+<p class="expect"><b>Expected:</b> FLV video: Download allowed, Extract MP3 disabled. HLS (.m3u8) and MediaSource (blob:) players listed under &ldquo;not downloadable&rdquo;.</p>
+<section><h3>Legacy Flash video</h3><video controls preload="metadata" title="Legacy Flash Clip" src="/media/legacy-clip.flv"></video></section>
+<section><h3>HLS stream</h3><video controls preload="none" title="Live HLS Stream" src="/media/stream/master.m3u8"></video></section>
+<section><h3>MediaSource player</h3><video id="mse" controls title="Adaptive Player"></video>
+<script>if(window.MediaSource){const ms=new MediaSource();document.getElementById("mse").src=URL.createObjectURL(ms);}</script></section>
+</body></html>

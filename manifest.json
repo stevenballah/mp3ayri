@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "MP3ayri",
+  "short_name": "MP3ayri",
+  "version": "1.0.0",
+  "description": "Your media. Your format. Your choice. Detect accessible video and audio on a page, download it, or extract MP3 locally.",
+  "author": "MP3ayri",
+  "homepage_url": "https://github.com/stevenballah/mp3ayri",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "mp3ayri@mp3ayri.app",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "96": "assets/icons/icon-96.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "MP3ayri: find media on this page",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png"
+    }
+  },
+  "background": {
+    "scripts": [
+      "background/background.js"
+    ],
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "options/settings.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "downloads.open",
+    "storage",
+    "notifications"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "optional_permissions": [
+    "nativeMessaging"
+  ]
+}

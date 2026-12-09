@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dynamically injected video</title><link rel="stylesheet" href="/test.css"></head>
+<body>
+<p><a href="/">&larr; All MP3ayri test pages</a></p>
+<h1>Dynamically injected video</h1>
+<p class="expect"><b>Expected:</b> Initially no media; after 1.5 s a video is injected. If the popup is open it updates by itself; Rescan also finds it.</p>
+<section id="slot"><p>Loading player&hellip;</p></section>
+<script>setTimeout(()=>{const v=document.createElement("video");v.controls=true;v.preload="metadata";v.title="Late Loading Walkthrough";v.src="/media/walkthrough-720.mp4";const s=document.getElementById("slot");s.textContent="";s.appendChild(v);},Number(new URLSearchParams(location.search).get("delay"))||1500);</script>
+</body></html>

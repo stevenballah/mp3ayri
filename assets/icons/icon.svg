@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="0.55" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#5B3BE8"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#bg)"/>
+  <!-- music note -->
+  <ellipse cx="44" cy="84" rx="16" ry="13" transform="rotate(-18 44 84)" fill="#FFFFFF"/>
+  <rect x="52" y="24" width="10" height="62" rx="4" fill="#FFFFFF"/>
+  <path d="M57 24 C 74 26, 84 36, 82 54 C 77 44, 69 40, 60 40 Z" fill="#FFFFFF"/>
+  <!-- download arrow -->
+  <path d="M95 50 V 82 M81 70 L95 84 L109 70" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M80 100 H 110" fill="none" stroke="#101114" stroke-opacity="0.35" stroke-width="9" stroke-linecap="round"/>
+  <path d="M80 100 H 110" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+</svg>

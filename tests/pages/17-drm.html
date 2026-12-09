@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>DRM protected player</title><link rel="stylesheet" href="/test.css"></head>
+<body><p><a href="/">&larr; All MP3ayri test pages</a></p>
+<h1>DRM-protected player (Clear Key EME)</h1>
+<p class="expect"><b>Expected:</b> listed as protected by DRM; no Record buttons.</p>
+<section><video id="player" controls width="480" title="Protected Movie"></video></section>
+<script>
+(async () => {
+  const v = document.getElementById('player');
+  const access = await navigator.requestMediaKeySystemAccess('org.w3.clearkey', [{ initDataTypes: ['cenc'], videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.42E01E"' }] }]);
+  await v.setMediaKeys(await access.createMediaKeys());
+  const ms = new MediaSource();
+  v.src = URL.createObjectURL(ms);
+  await new Promise((r) => ms.addEventListener('sourceopen', r, { once: true }));
+  ms.duration = 60;
+})();
+</script>
+</body></html>
