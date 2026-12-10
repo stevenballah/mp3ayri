@@ -24,7 +24,7 @@
   let signatures = new Map(); // id -> signature string
 
   function signatureOf(item) {
-    return [item.status, Math.round(item.duration || 0), item.width, item.height, item.variants.length, item.thumbnail ? 1 : 0].join('|');
+    return [item.status, Math.round(item.duration || 0), item.width, item.height, item.variants.length, item.thumbnail ? 1 : 0, item.pageUrl || ''].join('|');
   }
 
   function remember(items) {

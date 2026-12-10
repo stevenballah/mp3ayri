@@ -57,6 +57,10 @@ export const ERRORS = {
     retry: true,
   },
   HELPER_NO_YTDLP: { message: 'The Download Helper is installed but yt-dlp is missing. Run the helper installer again.', retry: true },
+  HELPER_NO_VIDEO_URL: {
+    message: "MP3ayri couldn't tell which video this is. Open the video on its own page (on TikTok, Share → Copy link, then open that link), and try again.",
+    retry: false,
+  },
   HELPER_FAILED: { message: "yt-dlp couldn't download this video.", retry: true },
   UNKNOWN: { message: "MP3ayri couldn't process this media file.", retry: true },
 };

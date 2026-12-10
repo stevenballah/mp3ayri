@@ -424,7 +424,7 @@ function appendStreamActions(card, item, ctx) {
   // Available qualities, read by yt-dlp, shown right on the card.
   const qualityRow = h('div', { class: 'quality-row' }, h('span', { class: 'pulse' }), h('span', { class: 'quality-row-text', text: 'Reading available qualities…' }));
   card.append(qualityRow, h('div', { class: 'media-actions' }, btnVideo, btnMp3), drawer, recordLink, fallback);
-  ctx.helperInfo().then((res) => {
+  ctx.helperInfo(item).then((res) => {
     clear(qualityRow);
     if (!res.ok) {
       qualityRow.classList.add('is-error');
@@ -466,7 +466,7 @@ function appendStreamActions(card, item, ctx) {
     const inner = h('div', { class: 'drawer-inner' });
     const loading = h('div', { class: 'drawer-hint' }, h('span', { class: 'pulse' }), ' Reading available qualities…');
     inner.append(loading);
-    ctx.helperInfo().then((res) => {
+    ctx.helperInfo(item).then((res) => {
       clear(inner);
       if (!res.ok) {
         const st = statusLine();

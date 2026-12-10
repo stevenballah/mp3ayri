@@ -10,6 +10,7 @@ import { internal as M } from './download-manager.js';
 import { getSettings } from '../utils/storage.js';
 import { MediaError } from '../utils/errors.js';
 import { domainOf } from '../utils/format.js';
+import { helperUrlFor, ytdlpUrl } from '../utils/validation.js';
 import { notify } from './notifications.js';
 import * as keepalive from './keepalive.js';
 
@@ -111,8 +112,9 @@ export async function status() {
 
 export async function info(url) {
   if (!/^https?:\/\//i.test(url || '')) throw new MediaError('INVALID_REQUEST', 'Invalid page URL.');
+  if (!helperUrlFor(null, url)) throw new MediaError('HELPER_NO_VIDEO_URL');
   if (!(await hasPermission())) throw new MediaError('HELPER_PERMISSION');
-  const r = await request('info', { url }, 70000);
+  const r = await request('info', { url: ytdlpUrl(url) }, 70000);
   return {
     title: r.title,
     duration: r.duration,
@@ -139,6 +141,7 @@ export async function info(url) {
 export async function startDownload(payload) {
   const { url, mode } = payload || {};
   if (!/^https?:\/\//i.test(url || '') || url.length > 4000) throw new MediaError('INVALID_REQUEST', 'Invalid page URL.');
+  if (!helperUrlFor(null, url)) throw new MediaError('HELPER_NO_VIDEO_URL');
   if (!['video', 'mp3'].includes(mode)) throw new MediaError('INVALID_REQUEST', 'Unknown mode.');
   if (mode === 'mp3' && ![320, 256, 192, 128, 96].includes(payload.bitrate)) throw new MediaError('INVALID_REQUEST', 'Unsupported bitrate.');
   if (mode === 'video' && payload.height != null && !validHeight(payload.height)) throw new MediaError('INVALID_REQUEST', 'Unsupported quality.');
@@ -164,6 +167,11 @@ export async function startDownload(payload) {
 
 export async function run(entry) {
   const req = entry.request;
+  // A retried entry can hold an address saved before feeds were supported.
+  if (!helperUrlFor(null, req.url)) {
+    M.fail(entry, new MediaError('HELPER_NO_VIDEO_URL'));
+    return;
+  }
   const settings = await getSettings();
   M.patch(entry.id, { state: 'preparing', stage: `Starting yt-dlp for ${domainOf(req.url)}…`, error: null, progress: 0, received: 0, total: 0, filePath: '' });
   const ctrl = new AbortController();
@@ -181,7 +189,7 @@ export async function run(entry) {
     connect().postMessage({
       type: 'download',
       id: entry.id,
-      url: req.url,
+      url: ytdlpUrl(req.url),
       mode: entry.mode === 'mp3' ? 'mp3' : 'video',
       height: entry.mode === 'mp3' ? undefined : req.height || undefined,
       bitrate: entry.mode === 'mp3' ? req.bitrate : undefined,

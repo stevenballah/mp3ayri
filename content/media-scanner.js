@@ -137,6 +137,35 @@
     return '';
   }
 
+  /**
+   * TikTok's feed keeps the address at tiktok.com/ while videos scroll by, so
+   * the tab URL does not say which video this is. Find the video's ID and
+   * return its own page URL ('' when unknown or on another site).
+   * TikTok looks videos up by ID alone, so the author part can be "@_".
+   */
+  function tiktokVideoUrl(el, loc = location) {
+    if (!/(^|\.)tiktok\.com$/i.test(loc.hostname)) return '';
+    const toUrl = (id) => `https://www.tiktok.com/@_/video/${id}`;
+    // 1. The player box is named after its video: id="xgwrapper-0-<video id>".
+    const box = el.closest('[id^="xgwrapper-"]');
+    const own = box && /^xgwrapper-\d+-(\d{15,20})$/.exec(box.id);
+    if (own) return toUrl(own[1]);
+    // 2. A single video link in the container that holds only this player.
+    for (let node = el.parentElement; node && !/^(BODY|HTML|MAIN)$/.test(node.tagName); node = node.parentElement) {
+      if (node.querySelectorAll('video').length > 1) break;
+      const ids = new Set();
+      node.querySelectorAll('a[href*="/video/"]').forEach((a) => {
+        const m = /\/@[^/]*\/video\/(\d{15,20})/.exec(a.getAttribute('href') || '');
+        if (m) ids.add(m[1]);
+      });
+      if (ids.size === 1) return toUrl([...ids][0]);
+      if (ids.size > 1) break;
+    }
+    // 3. The page (or embedded player frame) is itself about one video.
+    const page = /^\/(?:@[^/]*\/video|embed(?:\/v\d+)?|player\/v\d+)\/(\d{15,20})/.exec(loc.pathname);
+    return page ? toUrl(page[1]) : '';
+  }
+
   function collectMediaElements() {
     const found = [];
     const visit = (root) => {
@@ -289,6 +318,7 @@
       status,
       statusReason,
       mediaError,
+      pageUrl: kind === 'video' ? tiktokVideoUrl(el) : '',
       variants,
     };
   }
@@ -494,14 +524,18 @@
     // Sites often run a second, hidden player for the same stream (preview,
     // miniplayer). Keep one recordable item per duration, preferring the playing one.
     const recordable = new Map();
+    const recordKey = (it) => `${it.pageUrl || ''}|${Math.round(it.duration || 0)}`;
     for (const it of unique) {
       if (it.status !== 'recordable') continue;
-      const key = Math.round(it.duration || 0);
+      const key = recordKey(it);
       const prev = recordable.get(key);
       const score = (x) => (x.playing ? 4 : 0) + (x.width ? 2 : 0) + (x.title ? 1 : 0);
       if (!prev || score(it) > score(prev)) recordable.set(key, it);
     }
-    const merged = unique.filter((it) => it.status !== 'recordable' || recordable.get(Math.round(it.duration || 0)) === it);
+    const merged = unique.filter((it) => it.status !== 'recordable' || recordable.get(recordKey(it)) === it);
+    // Feeds preload the next videos. Offer the one being watched.
+    const watching = merged.some((it) => it.status === 'recordable' && it.pageUrl && it.playing);
+    const shown = watching ? merged.filter((it) => it.status !== 'recordable' || !it.pageUrl || it.playing) : merged;
 
     return {
       page: {
@@ -509,7 +543,7 @@
         title: cleanPageTitle(),
         isTop: window === window.top,
       },
-      items: merged,
+      items: shown,
       scannedAt: Date.now(),
     };
   }
@@ -530,5 +564,5 @@
     return t;
   }
 
-  NS.scanner = { scan, hash, keyOf };
+  NS.scanner = { scan, hash, keyOf, tiktokVideoUrl };
 })();

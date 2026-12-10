@@ -52,6 +52,40 @@ export function isDownloadableSource(url, mime) {
   return c.type === 'direct' || c.type === 'data';
 }
 
+/**
+ * The page yt-dlp should download for a detected item: the item's own page when
+ * the scanner found one (feeds), else the tab. '' when the tab is a TikTok
+ * page that isn't about one video, which yt-dlp can't use.
+ */
+export function helperUrlFor(item, tabUrl) {
+  if (item && item.pageUrl) return item.pageUrl;
+  try {
+    const u = new URL(tabUrl);
+    if (/^(www\.|m\.)?tiktok\.com$/i.test(u.hostname) && !/^\/(@[^/]+\/(video\/\d+|photo\/\d+|live)|embed\/|player\/|t\/|v\/)/.test(u.pathname)) return '';
+  } catch {
+    return '';
+  }
+  return tabUrl;
+}
+
+/**
+ * The address to hand to yt-dlp. Vimeo's normal video pages now require a
+ * signed-in session in yt-dlp, while its public embed player does not. Private
+ * videos are still refused by Vimeo.
+ */
+export function ytdlpUrl(url) {
+  try {
+    const u = new URL(url);
+    if (!/^(www\.)?vimeo\.com$/i.test(u.hostname)) return url;
+    const m = /^\/(?:channels\/[^/]+\/|groups\/[^/]+\/videos\/)?(\d+)(?:\/([0-9a-f]{6,}))?\/?$/i.exec(u.pathname);
+    if (!m) return url;
+    const hash = m[2] || u.searchParams.get('h'); // unlisted videos
+    return `https://player.vimeo.com/video/${m[1]}${hash ? `?h=${encodeURIComponent(hash)}` : ''}`;
+  } catch {
+    return url;
+  }
+}
+
 /** Origin match pattern for permissions.request, e.g. "https://cdn.example.com/*". */
 export function originPattern(url) {
   try {

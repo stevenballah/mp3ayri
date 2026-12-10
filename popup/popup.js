@@ -13,7 +13,7 @@ import { createDownloadCard, emptyDownloads } from './components/download-card.j
 import { renderSettingsForm } from './components/settings-form.js';
 import { getSettings, updateSettings, onSettingsChanged, getHistory, onHistoryChanged } from '../utils/storage.js';
 import { sendToBackground, MSG } from '../utils/messaging.js';
-import { originPattern } from '../utils/validation.js';
+import { originPattern, helperUrlFor } from '../utils/validation.js';
 import { domainOf } from '../utils/format.js';
 import { baseNameFromUrl, isMeaninglessName } from '../utils/filename.js';
 import { ERRORS } from '../utils/errors.js';
@@ -493,8 +493,11 @@ async function onRecord(item, mode, bitrate) {
 }
 
 // ------------------------------------------------------------- Download Helper (yt-dlp)
-function helperInfo() {
-  const url = state.tab && state.tab.url;
+const noVideoUrl = () => ({ ok: false, error: { ...ERRORS.HELPER_NO_VIDEO_URL, code: 'HELPER_NO_VIDEO_URL' } });
+
+function helperInfo(item) {
+  const url = helperUrlFor(item, state.tab && state.tab.url);
+  if (!url) return Promise.resolve(noVideoUrl());
   if (!state.helperInfo.has(url)) {
     const p = sendToBackground(MSG.HELPER_INFO, { url }).then((res) => {
       if (!res.ok) state.helperInfo.delete(url);
@@ -506,11 +509,13 @@ function helperInfo() {
 }
 
 async function onHelperDownload(item, { mode, height, bitrate }) {
+  const url = helperUrlFor(item, state.tab && state.tab.url);
+  if (!url) return noVideoUrl();
   if (mode === 'mp3' && state.settings.rememberLastQuality) updateSettings({ lastBitrate: bitrate }).catch(() => {});
-  const info = state.helperInfo.get(state.tab.url);
+  const info = state.helperInfo.get(url);
   const meta = info ? await info.then((r) => (r.ok ? r.data : null)) : null;
   const res = await sendToBackground(MSG.HELPER_DOWNLOAD, {
-    url: state.tab.url,
+    url,
     mode,
     height: height || undefined,
     bitrate: mode === 'mp3' ? bitrate : undefined,
