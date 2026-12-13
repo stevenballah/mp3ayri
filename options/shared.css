@@ -230,6 +230,8 @@ label.setting-row:hover { background: rgba(255, 255, 255, 0.02); }
 
 .helper-block .setting-row:first-child { border-top: 0; }
 .helper-steps { margin: 0; padding: 10px 16px 14px 34px; color: var(--text-2); font-size: 12.5px; display: grid; gap: 6px; border-top: 1px solid var(--line); }
+.helper-command { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.helper-command code { flex: 1 1 200px; min-width: 0; padding: 6px 8px; border-radius: 6px; background: var(--surface-2, rgba(127,127,127,.12)); color: var(--text); font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
 .helper-block:target, .settings-section:has(#helper:target) .settings-card { box-shadow: 0 0 0 2px var(--accent); }
 
 .setting-row-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }

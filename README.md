@@ -42,7 +42,7 @@ Sites like YouTube have no single video file on the page. MP3ayri shows them as 
 
 **Setup:** [INSTALL.md](INSTALL.md) has step-by-step instructions.
 - **Windows:** one click on **Download setup (.exe)** in Settings → *Download helper*, then **Run setup**. No Python needed.
-- **macOS/Linux:** a script installer.
+- **macOS/Linux:** **Download setup**, then paste one command into Terminal. It brings yt-dlp and ffmpeg (checksum-verified). No Homebrew needed.
 
 **Using it:** with the helper installed, a streamed card shows:
 - the **available qualities** read from the site, for example `Available: 4K60 · 1440p60 · 1080p60 · 720p`

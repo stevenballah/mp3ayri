@@ -14,6 +14,13 @@ const HELPER_FILES = {
   other: ['mp3ayri_helper.py', 'helper_formats.py', 'helper_updater.py', 'install.sh', 'uninstall.sh'],
 };
 
+const SETUP_SCRIPT = 'MP3ayri-Helper-Setup.sh';
+
+/** Quote a path for sh, e.g. /Users/me/it's.sh -> '/Users/me/it'\''s.sh' */
+export function shellQuote(path) {
+  return `'${String(path).replace(/'/g, "'\\''")}'`;
+}
+
 function timeAgo(seconds) {
   if (!seconds) return 'never';
   const mins = Math.round((Date.now() / 1000 - seconds) / 60);
@@ -83,7 +90,7 @@ function helperBlock(onToast) {
     if (!st.permission) statusText.textContent = 'Not enabled yet. Click Check to allow MP3ayri to use the helper.';
     else if (!st.installed) statusText.textContent = 'Not installed on this computer. Download the setup below.';
     else {
-      statusText.textContent = `Ready · helper ${st.version} · yt-dlp ${st.ytdlp || 'missing!'} · ffmpeg ${st.ffmpeg ? 'found' : 'NOT found'} · saves to ${st.downloadDir}`;
+      statusText.textContent = `Ready · helper ${st.version} · yt-dlp ${st.ytdlp || 'missing!'} · ffmpeg ${st.ffmpeg ? 'found' : 'NOT found (run the setup again)'} · saves to ${st.downloadDir}`;
       const u = st.update || {};
       updateText.textContent = `Automatic, at most daily and whenever a site changes. Last check: ${timeAgo(u.lastCheck)}${u.channel === 'nightly' ? ' · nightly channel' : ''}${u.lastResult ? ` · ${u.lastResult}` : ''}`;
       if (onToast && ask) onToast('Download helper is ready');
@@ -105,7 +112,7 @@ function helperBlock(onToast) {
 
   function showSteps(items) {
     clear(steps);
-    items.forEach((t) => steps.append(h('li', { text: t })));
+    items.forEach((t) => steps.append(h('li', {}, t)));
     steps.hidden = false;
   }
 
@@ -175,6 +182,51 @@ function helperBlock(onToast) {
     polling = false;
   }
 
+  /** macOS / Linux: save one setup script, then show the Terminal command to run it. */
+  async function downloadSetupScript(btn) {
+    btn.disabled = true;
+    btn.textContent = 'Downloading…';
+    try {
+      const bundle = await (await fetch(browser.runtime.getURL('assets/helper-bundle.json'))).json();
+      const url = URL.createObjectURL(new Blob([bundle.files[SETUP_SCRIPT]], { type: 'text/x-shellscript' }));
+      let id;
+      try {
+        id = await browser.downloads.download({ url, filename: SETUP_SCRIPT, conflictAction: 'overwrite', saveAs: false });
+        const done = await waitForDownload(id);
+        if (!done.ok) throw new Error(done.error);
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+      const [item] = await browser.downloads.search({ id });
+      const command = `sh ${item && item.filename ? shellQuote(item.filename) : `~/Downloads/${SETUP_SCRIPT}`}`;
+      btn.disabled = false;
+      btn.textContent = 'Download setup again';
+      const copyBtn = h('button', { type: 'button', class: 'btn btn-primary btn-small', dataset: { action: 'helper-copy-command' }, text: 'Copy command' });
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(command);
+          copyBtn.textContent = 'Copied';
+        } catch {
+          copyBtn.textContent = 'Select the command and copy it';
+        }
+      });
+      const isMac = os === 'mac';
+      showSteps([
+        isMac ? 'Open Terminal: press ⌘ Space, type Terminal, press Return.' : 'Open a terminal window.',
+        h('span', { class: 'helper-command' }, h('code', { text: command }), copyBtn),
+        `Paste the command (${isMac ? '⌘V' : 'Ctrl+Shift+V'}) and press Return.`,
+        'Wait for “Done!”. The setup downloads yt-dlp and ffmpeg (about 100 MB), checks them against their published checksums, and connects them to Firefox. No admin password is needed.',
+        isMac ? 'If macOS asks to install “Command Line Developer Tools”, click Install, then run the command again. This adds Python, which the helper needs.' : 'The helper needs Python 3. If the setup says it is missing, install it and run the command again.',
+        'Come back here: the status updates by itself, or click Check.',
+      ]);
+      waitUntilInstalled();
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Download setup';
+      showSteps([`The setup could not be saved (${String((err && err.message) || err)}). Try the installer files (.zip) instead.`]);
+    }
+  }
+
   async function saveScriptInstaller() {
     const names = os === 'win' ? HELPER_FILES.win : HELPER_FILES.other;
     const bundle = await (await fetch(browser.runtime.getURL('assets/helper-bundle.json'))).json();
@@ -195,7 +247,7 @@ function helperBlock(onToast) {
           ]
         : [
             'Extract MP3ayri-helper.zip from your Downloads folder.',
-            'In a terminal: sh ~/Downloads/MP3ayri-helper/install.sh   (needs Python 3 and ffmpeg)',
+            'In a terminal: sh ~/Downloads/MP3ayri-helper/install.sh   (needs Python 3; it downloads yt-dlp and ffmpeg)',
             'Come back here: the status updates automatically, or click Check.',
           ]
     );
@@ -214,7 +266,12 @@ function helperBlock(onToast) {
         h('button', { type: 'button', class: 'link-btn', dataset: { action: 'helper-installer' }, text: 'or script installer (.zip)', onClick: saveScriptInstaller })
       );
     } else {
-      setupArea.append(h('button', { type: 'button', class: 'btn btn-primary btn-small', dataset: { action: 'helper-installer' }, text: 'Get installer', onClick: saveScriptInstaller }));
+      const setupBtn = h('button', { type: 'button', class: 'btn btn-primary btn-small', dataset: { action: 'helper-setup-script' }, text: 'Download setup' });
+      setupBtn.addEventListener('click', () => downloadSetupScript(setupBtn));
+      setupArea.append(
+        setupBtn,
+        h('button', { type: 'button', class: 'link-btn', dataset: { action: 'helper-installer' }, text: 'or installer files (.zip)', onClick: saveScriptInstaller })
+      );
     }
   });
 

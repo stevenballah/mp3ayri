@@ -20,6 +20,7 @@ test('Windows scripts use CRLF line endings; shell scripts use LF', () => {
 
 test('bundle matches the helper/ sources', () => {
   for (const [name, text] of Object.entries(bundle.files)) {
+    if (name === 'MP3ayri-Helper-Setup.sh') continue; // generated from the files below
     const src = readFileSync(new URL(`../../helper/${name}`, import.meta.url), 'utf8');
     assert.equal(text.replace(/\r\n/g, '\n'), src.replace(/\r\n/g, '\n'), `${name} is stale: run node scripts/build-helper-bundle.mjs`);
   }

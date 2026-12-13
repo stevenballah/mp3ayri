@@ -18,5 +18,26 @@ for (const f of FILES) {
   else text = text.replace(/\r\n/g, '\n');
   bundle.files[f] = text;
 }
+
+// macOS / Linux: one self-contained script ("Download setup"). It unpacks the
+// helper files into a temporary folder, then runs install.sh from there.
+const END = 'MP3AYRI_FILE_END';
+const SETUP_FILES = ['mp3ayri_helper.py', 'helper_formats.py', 'helper_updater.py', 'uninstall.sh'];
+let setup = [
+  '#!/bin/sh',
+  '# MP3ayri Download Helper setup for macOS and Linux.',
+  '#   sh MP3ayri-Helper-Setup.sh',
+  'set -e',
+  'SETUP_TMP=$(mktemp -d)',
+  'SRC="$SETUP_TMP"',
+  '',
+].join('\n');
+for (const f of SETUP_FILES) {
+  const text = bundle.files[f].endsWith('\n') ? bundle.files[f] : `${bundle.files[f]}\n`;
+  if (text.split('\n').includes(END)) throw new Error(`helper/${f} contains the line ${END}`);
+  setup += `cat > "$SRC/${f}" <<'${END}'\n${text}${END}\n`;
+}
+setup += bundle.files['install.sh'].replace(/^#!.*\n/, '');
+bundle.files['MP3ayri-Helper-Setup.sh'] = setup;
 writeFileSync(join(root, 'assets', 'helper-bundle.json'), JSON.stringify(bundle));
-console.log(`assets/helper-bundle.json (${FILES.length} files)`);
+console.log(`assets/helper-bundle.json (${FILES.length} files + MP3ayri-Helper-Setup.sh)`);

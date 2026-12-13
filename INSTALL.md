@@ -35,7 +35,7 @@ You can install the extension alone. Add the Download Helper when you want fast 
 | --- | --- |
 | Firefox | **128** or newer (desktop: Windows, macOS, Linux) |
 | Download Helper on Windows | Windows 10 or 11, 64-bit. Nothing else: the setup brings yt-dlp and ffmpeg. |
-| Download Helper on macOS / Linux | Python 3.9+ and ffmpeg |
+| Download Helper on macOS / Linux | Python 3.9+ (macOS offers to install it). The setup brings yt-dlp and ffmpeg. |
 | Disk space | Extension about 10 MB. Helper about 40 MB, plus about 200 MB if the setup has to download ffmpeg. |
 
 ---
@@ -123,20 +123,28 @@ Use this if you can't run the `.exe`, or prefer plain scripts. Requires [Python 
 
 ### macOS and Linux
 
-1. Install Python 3 and ffmpeg:
-   - macOS (Homebrew): `brew install python ffmpeg`
-   - Debian/Ubuntu: `sudo apt install python3 python3-pip ffmpeg`
-   - Fedora: `sudo dnf install python3 python3-pip ffmpeg`
-2. In **Settings → Download helper**, click **Get installer**. `MP3ayri-helper.zip` is saved to Downloads.
-3. Extract it and run:
+1. In **Settings → Download helper**, click **Download setup**. `MP3ayri-Helper-Setup.sh` is saved to your Downloads folder.
+2. Click **Copy command**.
+3. Open Terminal (macOS: press **⌘ Space**, type **Terminal**, press **Return**), paste the command and press **Return**. It looks like this:
 
    ```sh
-   sh ~/Downloads/MP3ayri-helper/install.sh
+   sh ~/Downloads/MP3ayri-Helper-Setup.sh
    ```
 
-This installs yt-dlp for your user with pip, copies the helper to `~/.local/share/mp3ayri/helper`, and registers it with Firefox:
-- macOS: `~/Library/Application Support/Mozilla/NativeMessagingHosts/`
-- Linux: `~/.mozilla/native-messaging-hosts/`
+4. Wait for **Done!**, then go back to MP3ayri. The status updates by itself.
+
+You don't need Homebrew or an admin password. The setup:
+- downloads the official standalone **yt-dlp** for your system and checks it against yt-dlp's published SHA-256 checksum;
+- uses your existing **ffmpeg** if you have one (including Homebrew's). Otherwise it downloads one and checks its published checksum: on macOS the [Martin Riedl builds](https://ffmpeg.martin-riedl.de/) for Apple Silicon or Intel, on Linux [yt-dlp's FFmpeg builds](https://github.com/yt-dlp/FFmpeg-Builds);
+- installs everything into `~/.local/share/mp3ayri/helper` and registers it with Firefox:
+  - macOS: `~/Library/Application Support/Mozilla/NativeMessagingHosts/`
+  - Linux: `~/.mozilla/native-messaging-hosts/`
+
+The helper itself runs on **Python 3.9+**:
+- **macOS:** if Python is missing, macOS offers to install the **Command Line Developer Tools**. Click **Install**, wait until it finishes, then run the command again.
+- **Linux:** most systems already have it. Otherwise install it (`sudo apt install python3` or `sudo dnf install python3`).
+
+Run the same command again at any time to repair or update the installation. Prefer separate files? Click **or installer files (.zip)**, extract it and run `sh ~/Downloads/MP3ayri-helper/install.sh`.
 
 > **Firefox installed as a Snap or Flatpak (Linux):** sandboxed Firefox may not be able to start native helpers. If the status stays "Not installed", use Firefox from your distribution's package or from mozilla.org.
 
@@ -228,9 +236,9 @@ The Settings page shows the last check time and whether the nightly channel is i
 | --- | --- |
 | Windows (setup .exe) | **Settings → Apps → Installed apps → MP3ayri Download Helper → Uninstall**, or run `%LOCALAPPDATA%\MP3ayri\Helper\mp3ayri-helper.exe --uninstall` |
 | Windows (script installer) | Double-click `uninstall.cmd` in the extracted `MP3ayri-helper` folder |
-| macOS / Linux | `sh ~/Downloads/MP3ayri-helper/uninstall.sh` |
+| macOS / Linux | `sh ~/.local/share/mp3ayri/helper/uninstall.sh` |
 
-Uninstalling removes the helper folder and the Firefox registration. Files you downloaded stay where they are. The script installers leave yt-dlp installed in Python; remove it with `python -m pip uninstall yt-dlp` if you want.
+Uninstalling removes the helper folder and the Firefox registration. Files you downloaded stay where they are. On macOS and Linux this also removes the yt-dlp and ffmpeg the setup installed. The Windows script installer and older macOS/Linux setups installed yt-dlp with pip; remove it with `python -m pip uninstall yt-dlp` if you want.
 
 ---
 
@@ -243,7 +251,7 @@ Uninstalling removes the helper folder and the Firefox registration. Files you d
 | SmartScreen blocks the setup | **More info → Run anyway**. Some antivirus tools flag new unsigned apps; allow `MP3ayri-Helper-Setup.exe` or use the script installer. |
 | Setup says **Checksum mismatch** | The download was corrupted or altered. The setup refuses to install it. Check your connection or proxy and run the setup again. |
 | Setup failed to download | The setup needs to reach `github.com`. Check your connection, VPN or proxy, then retry. |
-| **ffmpeg NOT found** | Run the setup again (it downloads ffmpeg), or install ffmpeg (`winget install Gyan.FFmpeg`, `brew install ffmpeg`, `sudo apt install ffmpeg`) and restart Firefox. |
+| **ffmpeg NOT found** | Run the setup again (it downloads ffmpeg). Or install ffmpeg yourself (`winget install Gyan.FFmpeg`, `brew install ffmpeg`, `sudo apt install ffmpeg`) and restart Firefox. |
 | A YouTube download fails | Wait a moment and retry: MP3ayri has already tried updating yt-dlp. You can also click **Update yt-dlp now**. Private, members-only, age-restricted and region-locked videos may not be downloadable. |
 | "Sign in to confirm you're not a bot" | YouTube is rate-limiting your connection. Wait a while, avoid many downloads in a row, or try a different network. |
 | No **Available** qualities on the card | The site may not be supported by yt-dlp; the card shows the reason. Use **Or record it while it plays**. |

@@ -140,15 +140,36 @@ def ytdlp_command():
             return [sys.executable, "-m", "yt_dlp"], False
         except Exception:
             pass
-    exe = shutil.which("yt-dlp")
+    exe = find_tool("yt-dlp")
     return ([exe], True) if exe else (None, False)
 
 
+# Firefox started from the Dock or a desktop menu has a short PATH without
+# Homebrew/MacPorts, so look in their usual folders too.
+EXTRA_BIN_DIRS = [] if IS_WINDOWS else ["/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"]
+
+
+def find_tool(name):
+    found = shutil.which(name)
+    if found:
+        return found
+    for d in EXTRA_BIN_DIRS:
+        path = os.path.join(d, name)
+        if os.path.isfile(path) and os.access(path, os.X_OK):
+            return path
+    return None
+
+
 def ffmpeg_location():
-    """Folder with ffmpeg/ffprobe bundled by the installer, or None to use PATH."""
+    """Folder with ffmpeg/ffprobe (installer copy first), or None to use PATH."""
+    exe = "ffmpeg.exe" if IS_WINDOWS else "ffmpeg"
     local = os.path.join(app_dir(), "ffmpeg")
-    if os.path.isfile(os.path.join(local, "ffmpeg.exe" if IS_WINDOWS else "ffmpeg")):
+    if os.path.isfile(os.path.join(local, exe)):
         return local
+    if not shutil.which("ffmpeg"):
+        found = find_tool("ffmpeg")
+        if found:
+            return os.path.dirname(found)
     return None
 
 
