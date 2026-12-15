@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "MP3ayri",
   "short_name": "MP3ayri",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Your media. Your format. Your choice. Detect accessible video and audio on a page, download it, or extract MP3 locally.",
   "author": "MP3ayri",
   "homepage_url": "https://github.com/stevenballah/mp3ayri",

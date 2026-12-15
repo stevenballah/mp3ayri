@@ -1,6 +1,6 @@
 {
   "name": "mp3ayri",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MP3ayri: Firefox media downloader and local MP3 extractor",
   "scripts": {
     "vendor": "node scripts/vendor.mjs",

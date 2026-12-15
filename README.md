@@ -18,7 +18,7 @@ MP3ayri is a Firefox extension that finds the video and audio files a web page m
 4. Choose `manifest.json` in this folder.
 5. Open a page that contains video or audio, then click the MP3ayri toolbar icon. New add-ons start in the Extensions (puzzle-piece) menu; pin MP3ayri to the toolbar from there.
 
-A packaged build is produced at `dist/mp3ayri-1.0.0.zip` by `npm run package`. In `about:debugging` you can also load that ZIP.
+A packaged build is produced at `dist/mp3ayri-<version>.zip` (for example `dist/mp3ayri-1.0.1.zip`) by `npm run package`. In `about:debugging` you can also load that ZIP.
 
 ### Try it on the bundled test pages
 
@@ -266,7 +266,7 @@ Set `MP3AYRI_BUILD_PYTHON` to choose a specific Python. The `.exe` contains only
 
 ## Packaging and submitting to addons.mozilla.org
 
-1. `npm install && npm run package` creates `dist/mp3ayri-1.0.0.zip`. It contains only runtime files, with forward-slash paths and no tests or node_modules.
+1. `npm install && npm run package` creates `dist/mp3ayri-<version>.zip` (for example `dist/mp3ayri-1.0.1.zip`). It contains only runtime files, with forward-slash paths and no tests or node_modules.
 2. Run `web-ext lint` (see above). The current result is 0 errors, 0 warnings, 0 notices.
 3. Sign in at <https://addons.mozilla.org/developers/>, choose **Submit a New Add-on**, and upload the ZIP. Choose "On this site" for public listing, or "On your own" for a self-distributed signed XPI.
 4. **Source code:** `vendor/ffmpeg/ffmpeg-core.js` and `.wasm` are unmodified files from the npm package `@ffmpeg/core@0.12.10`. Tell reviewers this, link <https://github.com/ffmpegwasm/ffmpeg.wasm>, and upload this repository as the source package. Reproduce with `npm ci && npm run package`.
